@@ -27,6 +27,7 @@ import { registerTaskTools } from "./tasks.js";
 import { registerCalendarTools } from "./calendar.js";
 import { registerActivityTools } from "./activities.js";
 import { registerBillingTools } from "./billing.js";
+import { registerBillTools } from "./bills.js";
 import { registerNoteTools } from "./notes.js";
 import { registerUserTools } from "./users.js";
 import { registerAuditExportTool } from "./auditExport.js";
@@ -109,6 +110,9 @@ export const TOOL_META: Readonly<Record<string, ToolMeta>> = {
   create_activity: { title: "Create activity", readOnly: false },
   // billing
   get_billing_summary: { title: "Get billing summary", readOnly: true },
+  list_bills: { title: "List bills", readOnly: true },
+  get_bill: { title: "Get bill", readOnly: true },
+  list_payment_allocations: { title: "List payment allocations", readOnly: true },
   // notes
   create_note: { title: "Create note", readOnly: false },
   list_notes: { title: "List notes", readOnly: true },
@@ -133,6 +137,7 @@ export const REGISTRARS: ReadonlyArray<(server: McpServer) => void> = [
   registerCalendarTools,
   registerActivityTools,
   registerBillingTools,
+  registerBillTools,
   registerNoteTools,
   registerUserTools,
   registerAuditExportTool,
