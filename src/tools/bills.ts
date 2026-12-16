@@ -12,13 +12,10 @@ import { appendAuditLog } from "../utils/auditLog.js";
  */
 
 const BILL_LIST_FIELDS =
-  "id,number,issued_at,due_at,created_at,updated_at,balance,total,state,matter_id";
+  "id,number,issued_at,due_at,balance,total,state";
 
 const BILL_DETAIL_FIELDS =
-  "id,number,issued_at,due_at,created_at,updated_at,balance,subtotal,tax_sum,total,paid,state,status,memo,matter_id";
-
-const ALLOCATION_LIST_FIELDS =
-  "id,amount,date,created_at,description,bill{id,number,state,balance,total,matter_id},matter{id,display_number},contact{id,name}";
+  "id,number,issued_at,due_at,balance,subtotal,tax_sum,total,state,status,memo";
 
 const BILL_STATES = [
   "draft",
@@ -44,12 +41,9 @@ function shapeBill(b: any) {
     state: b.state ?? null,
     issued_at: b.issued_at ?? null,
     due_at: b.due_at ?? null,
-    created_at: b.created_at ?? null,
-    updated_at: b.updated_at ?? null,
     total: b.total ?? null,
     balance: b.balance ?? null,
     paid: b.total != null && b.balance != null ? +(b.total - b.balance).toFixed(2) : null,
-    matter_id: b.matter_id ?? null,
   };
 }
 
@@ -64,24 +58,18 @@ function shapeBillDetail(b: any) {
 }
 
 function shapeAllocation(a: any) {
+  // Clio returns default fields when no `fields` param is sent. Pass them
+  // through with defensive optional-chaining; let the agent key off bill.id,
+  // matter.id, amount, and date.
   return {
     id: a.id,
     amount: a.amount ?? null,
     date: a.date ?? null,
     created_at: a.created_at ?? null,
     description: a.description ?? null,
-    bill: a.bill
-      ? {
-          id: a.bill.id,
-          number: a.bill.number ?? null,
-          state: a.bill.state ?? null,
-          total: a.bill.total ?? null,
-          balance: a.bill.balance ?? null,
-          matter_id: a.bill.matter_id ?? null,
-        }
-      : null,
-    matter: a.matter ? { id: a.matter.id, display_number: a.matter.display_number } : null,
-    contact: a.contact ? { id: a.contact.id, name: a.contact.name } : null,
+    bill: a.bill ?? null,
+    matter: a.matter ?? null,
+    contact: a.contact ?? null,
   };
 }
 
@@ -218,10 +206,7 @@ export function registerBillTools(server: McpServer): void {
     async (args) => {
       const { created_since, date_since, bill_id, matter_id, type, limit, page_token } = args;
       try {
-        const params: Record<string, string> = {
-          fields: ALLOCATION_LIST_FIELDS,
-          limit: String(limit),
-        };
+        const params: Record<string, string> = { limit: String(limit) };
         if (created_since) params["created_since"] = created_since;
         if (date_since) params["date"] = date_since;
         if (bill_id) params["bill_id"] = String(bill_id);
