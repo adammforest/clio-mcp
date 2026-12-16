@@ -17,15 +17,16 @@ const BILL_LIST_FIELDS =
 const BILL_DETAIL_FIELDS =
   "id,number,issued_at,due_at,balance,subtotal,tax_sum,total,state,status,memo";
 
+const ALLOCATION_LIST_FIELDS =
+  "id,amount,date,created_at,description,bill,matter,contact";
+
 const BILL_STATES = [
   "draft",
-  "pending",
+  "awaiting_approval",
   "awaiting_payment",
   "paid",
-  "paid_in_full",
-  "unpaid",
-  "overdue",
-  "voided",
+  "void",
+  "deleted",
 ] as const;
 
 const ALLOCATION_TYPES = [
@@ -86,7 +87,7 @@ export function registerBillTools(server: McpServer): void {
         state: z
           .array(z.enum(BILL_STATES))
           .optional()
-          .describe("Filter by bill state(s). Common: 'paid' / 'paid_in_full' for closed, 'awaiting_payment' / 'overdue' for open."),
+          .describe("Filter by bill state(s). Common: 'paid' for closed, 'awaiting_payment' for open, 'awaiting_approval' for pre-issue."),
         updated_since: z
           .string()
           .datetime({ offset: true })
@@ -206,7 +207,7 @@ export function registerBillTools(server: McpServer): void {
     async (args) => {
       const { created_since, date_since, bill_id, matter_id, type, limit, page_token } = args;
       try {
-        const params: Record<string, string> = { limit: String(limit) };
+        const params: Record<string, string> = { fields: ALLOCATION_LIST_FIELDS, limit: String(limit) };
         if (created_since) params["created_since"] = created_since;
         if (date_since) params["date"] = date_since;
         if (bill_id) params["bill_id"] = String(bill_id);
