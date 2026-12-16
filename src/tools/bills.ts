@@ -12,13 +12,13 @@ import { appendAuditLog } from "../utils/auditLog.js";
  */
 
 const BILL_LIST_FIELDS =
-  "id,number,issued_at,due_at,created_at,updated_at,balance,total,state,kind,matter{id,display_number,client{id,name}}";
+  "id,number,issued_at,due_at,created_at,updated_at,balance,total,state,kind,matter{id,display_number,client}";
 
 const BILL_DETAIL_FIELDS =
-  "id,number,issued_at,due_at,created_at,updated_at,balance,subtotal,tax_sum,total,paid,state,kind,status,memo,matter{id,display_number,client{id,name}}";
+  "id,number,issued_at,due_at,created_at,updated_at,balance,subtotal,tax_sum,total,paid,state,kind,status,memo,matter{id,display_number,client}";
 
 const ALLOCATION_LIST_FIELDS =
-  "id,amount,date,created_at,allocatable_type,bill{id,number,state,balance,total,matter{id,display_number,client{id,name}}},matter{id,display_number,client{id,name}},transaction{id,type,source}";
+  "id,amount,date,created_at,allocatable_type,bill{id,number,state,balance,total,matter},matter{id,display_number,client},transaction{id,type,source}";
 
 const BILL_STATES = [
   "draft",
