@@ -12,13 +12,13 @@ import { appendAuditLog } from "../utils/auditLog.js";
  */
 
 const BILL_LIST_FIELDS =
-  "id,number,issued_at,due_at,created_at,updated_at,balance,total,state,kind,matter{id,display_number,client}";
+  "id,number,issued_at,due_at,created_at,updated_at,balance,total,state,matter_id";
 
 const BILL_DETAIL_FIELDS =
-  "id,number,issued_at,due_at,created_at,updated_at,balance,subtotal,tax_sum,total,paid,state,kind,status,memo,matter{id,display_number,client}";
+  "id,number,issued_at,due_at,created_at,updated_at,balance,subtotal,tax_sum,total,paid,state,status,memo,matter_id";
 
 const ALLOCATION_LIST_FIELDS =
-  "id,amount,date,created_at,allocatable_type,bill{id,number,state,balance,total,matter},matter{id,display_number,client},transaction{id,type,source}";
+  "id,amount,date,created_at,description,bill{id,number,state,balance,total,matter_id},matter{id,display_number},contact{id,name}";
 
 const BILL_STATES = [
   "draft",
@@ -42,7 +42,6 @@ function shapeBill(b: any) {
     id: b.id,
     number: b.number ?? null,
     state: b.state ?? null,
-    kind: b.kind ?? null,
     issued_at: b.issued_at ?? null,
     due_at: b.due_at ?? null,
     created_at: b.created_at ?? null,
@@ -50,13 +49,7 @@ function shapeBill(b: any) {
     total: b.total ?? null,
     balance: b.balance ?? null,
     paid: b.total != null && b.balance != null ? +(b.total - b.balance).toFixed(2) : null,
-    matter: b.matter
-      ? {
-          id: b.matter.id,
-          display_number: b.matter.display_number,
-          client: b.matter.client ? { id: b.matter.client.id, name: b.matter.client.name } : null,
-        }
-      : null,
+    matter_id: b.matter_id ?? null,
   };
 }
 
@@ -76,7 +69,7 @@ function shapeAllocation(a: any) {
     amount: a.amount ?? null,
     date: a.date ?? null,
     created_at: a.created_at ?? null,
-    allocatable_type: a.allocatable_type ?? null,
+    description: a.description ?? null,
     bill: a.bill
       ? {
           id: a.bill.id,
@@ -84,31 +77,11 @@ function shapeAllocation(a: any) {
           state: a.bill.state ?? null,
           total: a.bill.total ?? null,
           balance: a.bill.balance ?? null,
-          matter: a.bill.matter
-            ? {
-                id: a.bill.matter.id,
-                display_number: a.bill.matter.display_number,
-                client: a.bill.matter.client
-                  ? { id: a.bill.matter.client.id, name: a.bill.matter.client.name }
-                  : null,
-              }
-            : null,
+          matter_id: a.bill.matter_id ?? null,
         }
       : null,
-    matter: a.matter
-      ? {
-          id: a.matter.id,
-          display_number: a.matter.display_number,
-          client: a.matter.client ? { id: a.matter.client.id, name: a.matter.client.name } : null,
-        }
-      : null,
-    transaction: a.transaction
-      ? {
-          id: a.transaction.id,
-          type: a.transaction.type ?? null,
-          source: a.transaction.source ?? null,
-        }
-      : null,
+    matter: a.matter ? { id: a.matter.id, display_number: a.matter.display_number } : null,
+    contact: a.contact ? { id: a.contact.id, name: a.contact.name } : null,
   };
 }
 
